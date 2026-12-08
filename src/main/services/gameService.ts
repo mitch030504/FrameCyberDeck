@@ -1,5 +1,5 @@
 import { join, dirname } from 'path'
-import { promises as fs, readdirSync } from 'fs'
+import { promises as fs, readdirSync, readFileSync } from 'fs'
 import { execa } from 'execa'
 import { app, BrowserWindow, dialog } from 'electron'
 import { existsSync } from 'fs'
@@ -9,13 +9,14 @@ import mirrorService from './mirrorService'
 import catalogKeyService from './catalogKeyService'
 import { redactSecrets } from './redaction'
 import settingsService from './settingsService'
-import { ensureApiKey, getApiKey, invalidateApiKey } from './apiKey'
+import { ensureApiKey, getApiKey, getCatalogKeyUnavailableReason, invalidateApiKey } from './apiKey'
 import metaStoreService from './metaStoreService'
 import { GameInfo, ServiceStatus, GamesAPI, BlacklistEntry } from '@shared/types'
 import EventEmitter from 'events'
 import { typedWebContentsSend } from '@shared/ipc-utils'
 import SevenZip from 'node-7z'
 import { awaitSevenZipStream, describeSevenZipError } from './sevenZipUtils'
+import { isPortGame, parsePortList } from './portDetection'
 import { preflightHostCheck, RCLONE_TIMEOUT_ARGS, friendlyRcloneError } from './networkDiagnostics'
 
 interface VrpConfig {
@@ -127,7 +128,7 @@ class GameService extends EventEmitter implements GamesAPI {
         void this.backgroundSync()
       } else if (syncNeeded) {
         console.log(
-          '[GameService] Catalog sync skipped: no authorized catalog API key is configured. Local sideloading remains available.'
+          `[GameService] Catalog sync skipped: ${getCatalogKeyUnavailableReason()} Local sideloading remains available.`
         )
       }
     } catch (error) {
@@ -276,8 +277,9 @@ class GameService extends EventEmitter implements GamesAPI {
         await this.saveConfig()
       }
     } catch (error) {
-      console.error('Error syncing game data:', redactSecrets(error))
-      throw error
+      const message = redactSecrets(error)
+      console.error('Error syncing game data:', message)
+      throw error instanceof Error && error.message === message ? error : new Error(message)
     }
   }
 
@@ -488,9 +490,12 @@ class GameService extends EventEmitter implements GamesAPI {
       await ensureApiKey()
       const publicApiKey = getApiKey()
       if (!publicApiKey) {
-        throw new Error(
-          'Catalog credentials are not configured. Prepare the catalog credential exchange or configure an authenticated mirror.'
-        )
+        throw new Error(getCatalogKeyUnavailableReason())
+      }
+      const publicBaseUri =
+        (catalogKeyService.hasCredentials() ? catalogKeyService.getBaseUri() : null) || baseUri
+      if (!activeMirror && publicBaseUri !== baseUri) {
+        await preflightHostCheck(publicBaseUri)
       }
 
       console.log('Using authenticated public endpoint for meta.7z download')
@@ -509,7 +514,7 @@ class GameService extends EventEmitter implements GamesAPI {
         '--config',
         nullConfigPath,
         '--http-url',
-        baseUri,
+        publicBaseUri,
         '--tpslimit',
         '1.0',
         '--tpslimit-burst',
@@ -848,6 +853,7 @@ class GameService extends EventEmitter implements GamesAPI {
     const descriptionLanguageIndex = columns.indexOf('Description Language')
 
     // Batch-read thumbnail directory once instead of 2600+ existsSync calls
+    const portList = this.loadPortList()
     const thumbnailDir = join(this.metaPath, 'thumbnails')
     let thumbnailSet: Set<string>
     try {
@@ -921,6 +927,7 @@ class GameService extends EventEmitter implements GamesAPI {
           thumbnailPath: thumbnailExists ? thumbnailPath : '',
           notePath,
           isInstalled: false,
+          ...(isPortGame({ packageName, releaseName }, portList) ? { isPort: true } : {}),
           ...(libraryDescription ? { libraryDescription } : {}),
           ...(libraryDescriptionSourceLabel ? { libraryDescriptionSourceLabel } : {}),
           ...(libraryDescriptionSourceUrl ? { libraryDescriptionSourceUrl } : {}),
@@ -938,6 +945,18 @@ class GameService extends EventEmitter implements GamesAPI {
     this.decorateAndUpdateSnapshot(games)
     this.games = games
     console.log(`Loaded ${games.length} games`)
+  }
+
+  /** Bundled (or dev-tree) hand-maintained ports.json for the Ports filter. */
+  private loadPortList(): Set<string> {
+    try {
+      const p = app.isPackaged
+        ? join(process.resourcesPath, 'ports.json')
+        : join(app.getAppPath(), 'resources', 'ports.json')
+      return parsePortList(JSON.parse(readFileSync(p, 'utf-8')))
+    } catch {
+      return new Set()
+    }
   }
 
   async forceSync(): Promise<GameInfo[]> {

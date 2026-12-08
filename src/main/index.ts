@@ -634,6 +634,24 @@ app.whenReady().then(async () => {
     }
     return await adbService.uninstallPackage(serial, packageName)
   })
+  typedIpcMain.handle('adb:pullPackage', async (_event, serial, packageName) => {
+    console.log(`IPC adb:pullPackage called for ${packageName} on ${serial}`)
+    if (ventureService.isVentureTarget(serial)) {
+      throw new Error('Pull to PC is only available for Android ADB devices.')
+    }
+    const device = (await adbService.listDevices()).find((entry) => entry.id === serial)
+    if (device?.isSteamFrame) {
+      throw new Error('Pull to PC is only available for Android ADB devices.')
+    }
+    if (!mainWindow) return null
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+      properties: ['openDirectory', 'createDirectory'],
+      title: 'Choose where to save the app',
+      defaultPath: app.getPath('downloads')
+    })
+    if (canceled || filePaths.length === 0) return null
+    return await adbService.pullPackage(serial, packageName, filePaths[0])
+  })
   typedIpcMain.handle('adb:deleteGameFiles', async (_event, releaseName) => {
     console.log(`[IPC] adb:deleteGameFiles - Deleting ${releaseName}`)
     return adbService.deleteGameFiles(releaseName)

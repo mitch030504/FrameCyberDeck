@@ -6,13 +6,18 @@ import { EventEmitter } from 'node:events'
 import type { DownloadItem, GameInfo, UploadItem } from '@shared/types'
 
 vi.mock('electron', () => ({
-  app: { getPath: () => '/tmp/frame-audit-tests', getAppPath: () => process.cwd() },
+  app: {
+    getPath: () => '/tmp/frame-audit-tests',
+    getAppPath: () => process.cwd(),
+    getVersion: () => '0.3.0'
+  },
   BrowserWindow: { getAllWindows: () => [] }
 }))
 vi.mock('./settingsService', () => ({
   default: {
     on: vi.fn(),
     getDownloadPath: () => '/downloads',
+    getDownloadProxy: () => ({ enabled: false, protocol: 'http', host: '', port: 8080 }),
     getMaxConcurrentDownloads: () => 2,
     getExistingDownloadAction: () => 'ask',
     getDownloadSpeedLimit: () => 0,
@@ -34,7 +39,9 @@ vi.mock('./dependencyService', () => ({
 }))
 vi.mock('./gameService', () => ({ default: { isGameBlacklisted: () => false } }))
 vi.mock('./logsService', () => ({ uploadTextToRentry: vi.fn() }))
-vi.mock('./mirrorService', () => ({ default: {} }))
+vi.mock('./mirrorService', () => ({
+  default: { getActiveMirror: vi.fn().mockResolvedValue(null) }
+}))
 vi.mock('./frame/frameConversionService', () => ({ default: { convert: vi.fn() } }))
 vi.mock('./frame/frameDevkitService', () => ({ default: { deploy: vi.fn() } }))
 vi.mock('@shared/ipc-utils', () => ({ typedWebContentsSend: { send: vi.fn() } }))
@@ -52,6 +59,7 @@ import { QueueManager } from './download/queueManager'
 import { InstallationProcessor } from './download/installationProcessor'
 import { DownloadProcessor } from './download/downloadProcessor'
 import { captureGameArchiveRouting } from './download/downloadProxy'
+import { invalidateApiKey } from './apiKey'
 import { execa } from 'execa'
 
 let root: string
@@ -252,6 +260,30 @@ describe('download regressions', () => {
       downloads['installItemToTarget'] = original
     }
     expect(installer).toHaveBeenCalledOnce()
+  })
+
+  it('records the catalog key rejection reason when a public download cannot mint a key', async () => {
+    const item = download()
+    queue.addItem(item)
+    vi.stubEnv('VRSRC_CLIENT_ID', 'client-123')
+    vi.stubEnv('VRSRC_BUILD_SECRET', 'retired')
+    invalidateApiKey()
+    const originalFetch = global.fetch
+    global.fetch = vi.fn().mockResolvedValue({
+      status: 403,
+      ok: false,
+      json: async () => ({ reason: 'retired' })
+    }) as unknown as typeof fetch
+    try {
+      const processor = new DownloadProcessor(queue, () => {})
+      processor.setVrpConfig({ baseUri: 'https://catalog.example/', password: 'test' })
+      const result = await processor.startDownload(item)
+      expect(result.success).toBe(false)
+      expect(queue.findItem('release')?.error).toMatch(/rejected \(retired\)/)
+    } finally {
+      invalidateApiKey()
+      global.fetch = originalFetch
+    }
   })
 })
 

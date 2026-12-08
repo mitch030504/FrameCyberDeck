@@ -109,7 +109,7 @@ const FIXED_COLUMNS_WIDTH =
   COLUMN_WIDTHS.SIZE +
   COLUMN_WIDTHS.LAST_UPDATED
 
-type FilterType = 'all' | 'installed' | 'update' | 'starred'
+type FilterType = 'all' | 'installed' | 'update' | 'starred' | 'port'
 
 // Parse "1.2 GB" / "500 MB" / "100 KB" to bytes for numeric sort
 const parseSizeBytes = (s: string): number => {
@@ -651,14 +651,17 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
     const starred = baseVisibleGames.filter((g) =>
       starredPackages.has(String(g.packageName ?? '').trim())
     ).length
-    return { total, installed, updates, starred }
+    const ports = baseVisibleGames.filter((g) => g.isPort).length
+    return { total, installed, updates, starred, ports }
   }, [baseVisibleGames, realGames, starredPackages])
 
   const filteredGames = useMemo(
     () =>
       activeFilter === 'starred'
         ? baseVisibleGames.filter((game) => isStarred(game.packageName ?? ''))
-        : baseVisibleGames,
+        : activeFilter === 'port'
+          ? baseVisibleGames.filter((game) => game.isPort)
+          : baseVisibleGames,
     [activeFilter, baseVisibleGames, isStarred]
   )
 
@@ -702,6 +705,7 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
           ]
         case 'all':
         case 'starred':
+        case 'port':
         default:
           return otherFilters
       }
@@ -1370,6 +1374,26 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
       return
     }
     setPendingUninstall(game)
+  }
+
+  const handlePullToPc = async (game: GameInfo): Promise<void> => {
+    if (!game || !game.packageName || !selectedDevice) {
+      window.alert('Cannot pull app: Essential information is missing.')
+      return
+    }
+    setIsLoading(true)
+    try {
+      const result = await window.api.adb.pullPackage(selectedDevice, game.packageName)
+      if (result) {
+        const obbNote = result.obbFileCount > 0 ? ` and ${result.obbFileCount} OBB file(s)` : ''
+        window.alert(`Saved ${result.apkCount} APK file(s)${obbNote} to:\n${result.path}`)
+      }
+    } catch (error) {
+      console.error(`Pull to PC: Error for ${game.name}:`, error)
+      window.alert(`Could not copy ${game.name} to your PC. Please check logs.`)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleReinstall = async (game: GameInfo): Promise<void> => {
@@ -3100,6 +3124,14 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
               >
                 {'Starred'} ({counts.starred})
               </button>
+              <button
+                onClick={() => setActiveFilter('port')}
+                className={activeFilter === 'port' ? 'active' : ''}
+                title="Ports: APKs that need Steam game files (vrsrc server)"
+                disabled={counts.ports === 0}
+              >
+                {'Ports'} ({counts.ports})
+              </button>
             </div>
             <span className="game-count">
               {table.getFilteredRowModel().rows.length} {'displayed'}
@@ -3773,6 +3805,7 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
           downloadStatusMap={downloadStatusMap}
           onInstall={handleInstall}
           onUninstall={handleUninstall}
+          onPullToPc={handlePullToPc}
           onReinstall={handleReinstall}
           onUpdate={handleUpdate}
           onRetry={handleRetry}
@@ -3918,6 +3951,16 @@ const GamesView: React.FC<GamesViewProps> = ({ onBackToDevices, onTransfers, onS
                         }}
                       >
                         ⟳ Reinstall
+                      </ContextMenuItem>
+                    )}
+                    {!selectedDeviceDetails?.isVenture && !selectedDeviceDetails?.isSteamFrame && (
+                      <ContextMenuItem
+                        onClick={() => {
+                          void handlePullToPc(contextMenu.game)
+                          setContextMenu(null)
+                        }}
+                      >
+                        ⇪ Pull to PC
                       </ContextMenuItem>
                     )}
                     <ContextMenuItem

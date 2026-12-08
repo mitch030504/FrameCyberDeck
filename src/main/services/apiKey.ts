@@ -2,6 +2,7 @@ import { decodeApiKey } from '@shared/keyObfuscation'
 import catalogKeyService from './catalogKeyService'
 
 let legacyKey: string | null = null
+let lastMintError: string | null = null
 
 /**
  * The catalog key currently in use. Official builds mint a short-lived key at
@@ -37,15 +38,28 @@ export async function ensureApiKey(force = false): Promise<string> {
   if (catalogKeyService.hasCredentials()) {
     try {
       await catalogKeyService.ensureKey(force)
+      lastMintError = null
     } catch (error) {
+      lastMintError = error instanceof Error ? error.message : String(error)
       console.error('[Catalog Key] Could not obtain a catalog key:', error)
     }
+  } else {
+    lastMintError = null
   }
   return getApiKey()
 }
 
+/** Explains why no catalog key is available after an ensureApiKey() call. */
+export function getCatalogKeyUnavailableReason(): string {
+  if (catalogKeyService.hasCredentials() && lastMintError) {
+    return lastMintError
+  }
+  return 'Catalog credentials are not configured. Prepare the catalog credential exchange or configure an authenticated mirror.'
+}
+
 /** Drop a rejected key so the next request mints a fresh one. */
 export function invalidateApiKey(): void {
+  lastMintError = null
   catalogKeyService.invalidate()
 }
 

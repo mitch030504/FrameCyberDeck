@@ -502,5 +502,131 @@
       }
     ],
     "reportCount": 1
+  },
+  "com.CortopiaStudios.draxPrototype": {
+    "gameName": "Teenage Mutant Ninja Turtles Empire City",
+    "reports": [
+      {
+        "issue": 127,
+        "reporter": "MASKVR92",
+        "problem": "No trailer is shown but one exists",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=TK2PFmvvVf0",
+        "reportedAt": "2026-11-19T23:49:37Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.ThreePoundGames.Grokit": {
+    "gameName": "Grokit",
+    "reports": [
+      {
+        "issue": 128,
+        "reporter": "MASKVR92",
+        "problem": "Not a trailer (gameplay, review, music, etc.)",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=8C1te6uE5a0",
+        "reportedAt": "2026-11-20T20:10:59Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.SDI.TWD": {
+    "gameName": "The Walking Dead- Saints & Sinners",
+    "reports": [
+      {
+        "issue": 129,
+        "reporter": "johnnkevinn",
+        "problem": "No trailer is shown but one exists",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=PwQx872oy4A",
+        "reportedAt": "2026-11-20T20:11:03Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.MagicProStudio.SupermarketManagerVR": {
+    "gameName": "Supermarket Manager VR",
+    "reports": [
+      {
+        "issue": 133,
+        "reporter": "SnipeTVBRSG",
+        "problem": "Not a trailer (gameplay, review, music, etc.)",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=D3v5MkRXNUU",
+        "reportedAt": "2026-11-26T00:42:50Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.state.conquer.puzzle.strategy": {
+    "gameName": "Sword Battle",
+    "reports": [
+      {
+        "issue": 134,
+        "reporter": "SnipeTVBRSG",
+        "problem": "Wrong game",
+        "currentTrailer": null,
+        "suggestedTrailer": null,
+        "reportedAt": "2026-11-26T00:48:42Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.dreamdev.dhcyberfusion.metaquestapplab": {
+    "gameName": "Death Horizon- Cyberfusion",
+    "reports": [
+      {
+        "issue": 135,
+        "reporter": "SnipeTVBRSG",
+        "problem": "Not a trailer (gameplay, review, music, etc.)",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=GeZJ_mPDiwU",
+        "reportedAt": "2026-11-26T17:05:16Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.resolutiongames.demeo": {
+    "gameName": "Demeo",
+    "reports": [
+      {
+        "issue": 136,
+        "reporter": "SnipeTVBRSG",
+        "problem": "Not a trailer (gameplay, review, music, etc.)",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=hcOYqDIslP8",
+        "reportedAt": "2026-11-26T17:13:04Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "app.visionplayer": {
+    "gameName": "Vision Player Pro",
+    "reports": [
+      {
+        "issue": 138,
+        "reporter": "knry78-icloud",
+        "problem": "No trailer is shown but one exists",
+        "currentTrailer": null,
+        "suggestedTrailer": null,
+        "reportedAt": "2026-11-27T20:58:48Z"
+      }
+    ],
+    "reportCount": 1
+  },
+  "com.ivanovichgames.reactpro": {
+    "gameName": "ReactPRO",
+    "reports": [
+      {
+        "issue": 149,
+        "reporter": "verilucis",
+        "problem": "No trailer is shown but one exists",
+        "currentTrailer": null,
+        "suggestedTrailer": "https://www.youtube.com/watch?v=Kcn1givjaKk",
+        "reportedAt": "2026-12-05T17:16:41Z"
+      }
+    ],
+    "reportCount": 1
   }
 }

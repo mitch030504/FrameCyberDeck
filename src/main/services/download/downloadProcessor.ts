@@ -3,7 +3,12 @@ import { promises as fs, promises as fsPromises } from 'fs'
 import { execa, ExecaError } from 'execa'
 import crypto from 'crypto'
 import { QueueManager } from './queueManager'
-import { ensureApiKey, getApiKey, invalidateApiKey } from '../apiKey'
+import {
+  ensureApiKey,
+  getApiKey,
+  getCatalogKeyUnavailableReason,
+  invalidateApiKey
+} from '../apiKey'
 import dependencyService from '../dependencyService'
 import mirrorService from '../mirrorService'
 import catalogKeyService from '../catalogKeyService'
@@ -255,8 +260,7 @@ export class DownloadProcessor {
     // rclone retry a protected endpoint several times.
     await ensureApiKey()
     if (!getApiKey()) {
-      const errorMsg =
-        'Catalog credentials are not configured. Prepare the catalog credential exchange or configure an authenticated mirror.'
+      const errorMsg = getCatalogKeyUnavailableReason()
       console.warn(`[DownProc] ${errorMsg}`)
       this.updateItemStatus(item.releaseName, 'Error', 0, errorMsg)
       return { success: false, startExtraction: false }

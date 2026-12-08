@@ -96,6 +96,8 @@ export interface GameInfo {
   isInstalled: boolean
   /** Venture library ID for a title installed in the PC target's library. */
   ventureId?: string
+  /** True for a port: an APK that needs Steam (PC) game files to run. */
+  isPort?: boolean
   /** Optional first-party synopsis supplied by the configured library. */
   libraryDescription?: string
   libraryDescriptionSourceLabel?: string
@@ -366,6 +368,10 @@ export interface AdbAPI {
   getInstalledPackages: (serial: string) => Promise<PackageInfo[]>
   getApplicationLabel: (serial: string, packageName: string) => Promise<string | null>
   uninstallPackage: (serial: string, packageName: string) => Promise<boolean>
+  pullPackage: (
+    serial: string,
+    packageName: string
+  ) => Promise<{ path: string; apkCount: number; obbFileCount: number } | null>
   deleteGameFiles: (
     releaseName: string
   ) => Promise<{ deleted: boolean; path: string; error?: string }>
@@ -840,6 +846,9 @@ export interface BackupEntry {
    * treated as one `push` root rooted at `sourcePath` / `data`.
    */
   roots?: BackupRoot[]
+  /** Installed app version when the backup was made (for restore-time mismatch warnings). */
+  appVersionCode?: number
+  appVersionName?: string
   /** True when a per-package profile was applied when this backup was made. */
   profileApplied?: boolean
   /** Note from the applied profile, if any. */

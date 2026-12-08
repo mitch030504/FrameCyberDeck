@@ -10,6 +10,7 @@ vi.mock('electron', () => ({
 }))
 
 import { CatalogKeyService } from './catalogKeyService'
+import { ensureApiKey, getApiKey, getCatalogKeyUnavailableReason, invalidateApiKey } from './apiKey'
 
 const fetchMock = vi.fn()
 
@@ -24,6 +25,7 @@ beforeEach(async () => {
   vi.stubEnv('VRSRC_BUILD_SECRET', '')
   vi.stubEnv('FRAME_CYBERDECK_CLIENT_ID', '')
   vi.stubEnv('FRAME_CYBERDECK_BUILD_SECRET', '')
+  invalidateApiKey()
 })
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -137,5 +139,28 @@ describe('CatalogKeyService', () => {
 
     const service = new CatalogKeyService()
     await expect(service.ensureKey()).rejects.toThrow(/retired/)
+  })
+
+  it('surfaces the key exchange failure reason instead of claiming credentials are missing', async () => {
+    expect(getCatalogKeyUnavailableReason()).toMatch(/not configured/i)
+
+    vi.stubEnv('VRSRC_CLIENT_ID', 'client-123')
+    vi.stubEnv('VRSRC_BUILD_SECRET', 'retired')
+    fetchMock.mockResolvedValueOnce(jsonResponse(403, { reason: 'retired' }))
+
+    await expect(ensureApiKey()).resolves.toBe('')
+    expect(getCatalogKeyUnavailableReason()).toMatch(/rejected \(retired\)/)
+
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        apiKey: 'fresh-key',
+        baseUri: 'https://go.srcdl1.xyz',
+        refreshAfter: new Date(Date.now() + 3_600_000).toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+      })
+    )
+    await expect(ensureApiKey()).resolves.toBe('fresh-key')
+    expect(getApiKey()).toBe('fresh-key')
+    expect(getCatalogKeyUnavailableReason()).toMatch(/not configured/i)
   })
 })

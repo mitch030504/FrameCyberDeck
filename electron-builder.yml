@@ -52,6 +52,8 @@ extraResources:
       - '!**/*.pyc'
   - from: resources/frameport-recipes.json
     to: frameport-recipes.json
+  - from: resources/ports.json
+    to: ports.json
   - from: resources/sounds
     to: sounds
     filter:
