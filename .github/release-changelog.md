@@ -1,53 +1,36 @@
 **Highlights**
 
-- Venture is now a first-class PC target: setup card, saved `venture-cli` path, real `ventureId` handling, and Play/uninstall from details and the context menu.
-- Synced to upstream VR CyberDeck 2.0.0 (`8bf949c`), including the restored trailer service, override data, scripts, and diagnostics.
-- Trailers are back: lookup and playback in game details, a whole-library **Find Missing Trailers** scan, maintainer overrides, and a report link that pre-fills the issue form.
-- The fork's hardened Electron settings are unchanged. Trailer playback runs in a sandboxed, allowlisted YouTube webview; upstream's `sandbox: false` and `webSecurity: false` were not adopted.
+- Synced to upstream VR CyberDeck 2.2.0 (`3094fd6`), adding **Pull to PC** for Android ADB titles, the **Ports** library filter, the ADB shell **Safety Check Fix** shortcut, local trailer hiding, and fuzzy trailer fallback matching.
+- Updated catalog credential handling and release secrets after the 0.3.0 build secret retirement; key exchange failures and refresh errors now surface their actual reason instead of a generic failure or misleading "not configured" message.
+- Kept Frame CyberDeck's `CatalogKeyService` short-lived exchange, hardened Electron window defaults, `0.x` versioning, and Steam Frame / Venture target paths.
 
 **Added**
 
-- Synthetic `PC · Venture` target with a setup card, persisted CLI path, import wording, and launcher warnings.
-- Venture 0.2.5 CLI support, including numeric-string `versionCode` values.
-- Collapsible trailer drawer with autoplay, a no-trailer fallback, and a report/suggest link.
-- **Other Settings → Find Missing Trailers**: live progress, cancel, a written report, and a maintainer review script.
-- Trailer override registry with bundled entries, background refreshes, and metadata candidate matching.
-- Trailer report workflow for `[Trailer]` issues with validated package names and YouTube IDs.
-- ADB push-error diagnostics included in backup restore logs.
+- **Pull to PC** action in game details and the context menu (Android ADB targets only; hidden for Steam Frame and Venture PC targets), pulling installed APKs and OBB folders to a chosen directory.
+- **Ports** filter button backed by `resources/ports.json` and `portDetection.ts`.
+- **Safety Check Fix** shortcut in the ADB shell toolbar (`safetyFix.ts`) without echoing raw shell commands.
+- Local **Wrong trailer** / **Restore trailer** toggle stored per package in `localStorage`, plus unique fuzzy trailer fallback matching and community trailer override/report updates.
+- Backup restore version-mismatch and extra-file warnings in backup logs, plus TLS network-block explanations.
 
 **Changed**
 
-- Upstream 2.0.0 merge: trailer services, shared types, IPC, preload API, and Settings integration.
-- Backups reject all-empty captures and force-stop the game before a restore.
-- Venture UI no longer presents headset-only ADB/OBB controls.
-- Package identity stays `frame-cyberdeck` on the fork's `0.x` version line.
+- Synced to upstream VR CyberDeck 2.2.0 (`3094fd6`), keeping `CatalogKeyService` (`https://vrsrc.fyi/api/mirror/app-key`) and `FRAME_CYBERDECK_RELEASE_BUILD=1` instead of upstream's `keyService.ts` and static fallback.
+- `GameService.downloadMetaArchive()` now re-reads `catalogKeyService.getBaseUri()` after minting a key and redacts errors thrown from `syncGameData()`.
 
 **Fixed**
 
-- Venture IDs containing `:`, and Venture CLI 0.2.5 string version codes.
-- Trailer scan failures are reported in Settings instead of disappearing.
-- Trailer playback no longer raises unhandled rejections when the guest page is not ready.
-- `.gitignore` handles `*.tsbuildinfo` and the trailer review ignore file as separate entries.
+- `ensureApiKey()` / `getCatalogKeyUnavailableReason()` preserve the catalog key rejection reason (e.g. `403 retired`) instead of reporting `"Catalog credentials are not configured..."`.
+- `GamesProvider.refreshGames()` strips Electron's IPC error prefix and displays the underlying failure reason instead of only `"Failed to refresh games"`.
+- Guarded `adb:pullPackage` against non-Android targets (Venture PC and Steam Frame).
 
-**Security**
+**Verified in 0.4.0**
 
-- Trailer guests run sandboxed with no Node integration, no preload, context isolation, and web security on.
-- Guest attach and navigation are limited to YouTube-owned HTTPS hosts; popups are denied.
-- The parent window keeps `sandbox: true`, context isolation, and no Node integration.
-- Renderer `frame-src` is limited to the YouTube hosts required for trailers.
-- Trailer reports are length-limited and validated before being stored.
-
-**Verified in 0.3.0**
-
-- 183 Vitest tests, 71 Node tests (1 skipped), and 46 Python tests; typecheck, lint, `check:frameport`, and the production build pass.
-- Venture GUI against a real 0.2.5 CLI and library: status, library listing, import wording, and Play wiring. A real launch or uninstall was not performed.
-- Trailer lookup, drawer page load, scan/progress/cancel/report, and webview host enforcement under Xvfb. Actual video decode was not confirmed in that environment.
-- Linux x64 remains the validated host from 0.2.0. Windows and macOS packages are built but experimental and unverified.
+- 201 Vitest tests (34 files), 71 Node tests (1 skipped), 46 Python tests (`frame_convert_test.py` and `frame_devkit_bridge_test.py`), and 3 script tests (`test_review_missing_trailers.py`); `typecheck`, `eslint` (0 errors, 11 pre-existing warnings), `check:frameport`, and `npm run build` pass.
+- Linux x64 remains the carried-over validated host from 0.2.0/0.3.0; Windows and macOS packages remain experimental and unverified.
 
 **Upgrade notes**
 
-- From 0.2.0: settings, downloads, backups, and converted titles carry over; no migration is required.
-- Set the Venture CLI path in **Other Settings → Venture PC Target** (or `VENTURE_CLI_PATH`) to enable the PC target.
-- A fresh YouTube session may show Google's consent screen once; the choice is stored in the dedicated trailer session.
+- Existing settings, downloads, backups, and converted titles carry over from 0.2.0 and 0.3.0 without migration.
+- Releases with retired 0.3.0 build credentials cannot refresh the public catalog; upgrade to 0.4.0 or configure an authenticated mirror.
 
 See `docs/KNOWN_LIMITATIONS.md` and `docs/VERIFICATION.md` for the full limits and evidence.

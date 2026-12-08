@@ -1,6 +1,6 @@
 # Install, upgrade, and uninstall
 
-Frame CyberDeck 0.3.0 is the current release. 0.2.0 was the first public release.
+Frame CyberDeck 0.4.0 is the current release. 0.2.0 was the first public release.
 Linux x64 is the validated host. Windows x64 and macOS x64/arm64 packages are
 built, but experimental and unverified in this release.
 
@@ -8,14 +8,14 @@ built, but experimental and unverified in this release.
 
 | Asset | Platform | Status |
 | --- | --- | --- |
-| `frame-cyberdeck-0.3.0-x86_64.AppImage` | Linux x64 | **Validated** |
-| `frame-cyberdeck-0.3.0-amd64.deb` | Debian/Ubuntu x64 | **Validated** |
-| `frame-cyberdeck-0.3.0-arm64.AppImage` | Linux arm64 | Built, unverified |
-| `frame-cyberdeck-0.3.0-arm64.deb` | Debian/Ubuntu arm64 | Built, unverified |
-| `frame-cyberdeck-0.3.0-x64.dmg` | macOS Intel | Experimental, unverified |
-| `frame-cyberdeck-0.3.0-arm64.dmg` | macOS Apple silicon | Experimental, unverified |
-| `frame-cyberdeck-0.3.0-setup-x64.exe` | Windows x64 installer | Experimental, unverified |
-| `frame-cyberdeck-0.3.0-portable-x64.exe` | Windows x64 portable | Experimental, unverified |
+| `frame-cyberdeck-0.4.0-x86_64.AppImage` | Linux x64 | **Validated** |
+| `frame-cyberdeck-0.4.0-amd64.deb` | Debian/Ubuntu x64 | **Validated** |
+| `frame-cyberdeck-0.4.0-arm64.AppImage` | Linux arm64 | Built, unverified |
+| `frame-cyberdeck-0.4.0-arm64.deb` | Debian/Ubuntu arm64 | Built, unverified |
+| `frame-cyberdeck-0.4.0-x64.dmg` | macOS Intel | Experimental, unverified |
+| `frame-cyberdeck-0.4.0-arm64.dmg` | macOS Apple silicon | Experimental, unverified |
+| `frame-cyberdeck-0.4.0-setup-x64.exe` | Windows x64 installer | Experimental, unverified |
+| `frame-cyberdeck-0.4.0-portable-x64.exe` | Windows x64 portable | Experimental, unverified |
 
 `SHA256SUMS` is attached to the release. Verify downloads before running them.
 Windows `ia32` is not shipped; the FramePort engine does not support it.
@@ -81,7 +81,7 @@ or with `VENTURE_CLI_PATH` to enable the PC target. Trailer playback and the
 0.1.0 was never published on GitHub. If you installed it from AUR or built it
 locally:
 
-1. Install the 0.3.0 package after the AUR package is updated.
+1. Install the 0.4.0 package after the AUR package is updated.
 2. Your settings, downloads, save backups, and logs remain in `userData`.
 3. Existing converted titles are **not** rebuilt. Redeploy from the original
    source if you want the new per-game launcher and current conversion output.
@@ -183,14 +183,14 @@ Security → Open Anyway**. macOS 12 Monterey or newer is required.
 AppImage:
 
 ```sh
-chmod +x frame-cyberdeck-0.3.0-x86_64.AppImage
-./frame-cyberdeck-0.3.0-x86_64.AppImage
+chmod +x frame-cyberdeck-0.4.0-x86_64.AppImage
+./frame-cyberdeck-0.4.0-x86_64.AppImage
 ```
 
 Debian/Ubuntu:
 
 ```sh
-sudo apt install ./frame-cyberdeck-0.3.0-amd64.deb
+sudo apt install ./frame-cyberdeck-0.4.0-amd64.deb
 ```
 
 AppImage sandboxing and missing FUSE are distribution-specific; use the `.deb`

@@ -1,6 +1,6 @@
 # Known limitations
 
-These are the limits of the 0.3.0 release. They are deliberate scope boundaries,
+These are the limits of the 0.4.0 release. They are deliberate scope boundaries,
 not a promise that a later release will remove them.
 
 ## Platforms

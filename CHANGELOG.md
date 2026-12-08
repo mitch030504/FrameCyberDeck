@@ -4,6 +4,61 @@ All notable changes to Frame CyberDeck are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions use
 semantic versioning for this fork.
 
+## [0.4.0] — 2026-12-08
+
+This release syncs Frame CyberDeck with upstream VR CyberDeck 2.2.0
+(`3094fd6`), rotates the release build credential after 0.3.0 secret
+retirement, and fixes catalog key and library-refresh error surfacing.
+
+### Added
+
+- **Pull to PC** (`adb:pullPackage`) in game details and the context menu to
+  copy installed APKs and OBB data from Android ADB headsets (hidden on Steam
+  Frame and Venture PC targets).
+- **Ports** filter backed by `resources/ports.json` and `portDetection.ts`.
+- ADB shell **Safety Check Fix** toolbar button (`safetyFix.ts`) that runs
+  device checks without echoing raw shell commands.
+- Local **Wrong trailer** / **Restore trailer** toggle in game details, unique
+  fuzzy trailer fallback matching, and updated upstream trailer overrides/reports.
+- Backup restore version-mismatch and extra-file warnings, plus clearer TLS/ISP
+  network-block explanations in sync errors.
+
+### Changed
+
+- Merged upstream VR CyberDeck 2.2.0 (`3094fd6`) while preserving
+  `CatalogKeyService` (`https://vrsrc.fyi/api/mirror/app-key`),
+  `FRAME_CYBERDECK_RELEASE_BUILD=1`, hardened Electron settings, and `0.x`
+  fork versioning.
+- `GameService.downloadMetaArchive()` re-reads `catalogKeyService.getBaseUri()`
+  after `ensureApiKey()`, and `syncGameData()` redacts thrown error messages.
+
+### Fixed
+
+- `ensureApiKey()` and `getCatalogKeyUnavailableReason()` preserve the catalog
+  key exchange error (such as `403 retired`) instead of reporting `"Catalog
+  credentials are not configured..."` in [`gameService.ts`](src/main/services/gameService.ts)
+  and [`downloadProcessor.ts`](src/main/services/download/downloadProcessor.ts).
+- `GamesProvider.refreshGames()` strips Electron's IPC wrapper prefix and shows
+  the underlying error reason instead of only `"Failed to refresh games"`.
+- `adb:pullPackage` rejects Venture PC and Steam Frame targets cleanly.
+
+### Upgrade
+
+- Settings, downloads, backups, and converted titles carry over from 0.2.0 and
+  0.3.0 with no migration.
+- Builds older than 0.4.0 with the retired 0.3.0 credential cannot sync the
+  public catalog; upgrade to 0.4.0 or configure an authenticated mirror.
+
+### Verified
+
+- 201 Vitest tests (34 files), 71 Node tests (1 skipped), 46 Python tests
+  (`frame_convert_test.py` and `frame_devkit_bridge_test.py`), and 3 script
+  tests (`test_review_missing_trailers.py`); `typecheck`, `eslint` (0 errors,
+  11 pre-existing warnings), `check:frameport`, and `npm run build` pass.
+- Frame conversion, Devkit deploy, room capture, Venture CLI, and Xvfb trailer
+  checks remain carried-over 0.2.0/0.3.0 evidence; Windows and macOS packages
+  remain experimental and unverified. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
 ## [0.3.0] — 2026-11-17
 
 This release completes the Venture PC target, syncs the fork to upstream VR

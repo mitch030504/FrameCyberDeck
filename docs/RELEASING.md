@@ -5,12 +5,12 @@ repository, CI, and release workflow are under the project's control.
 
 ## Version policy
 
-- Frame CyberDeck uses its own `0.x` line. **0.3.0** is the current release;
-  **0.2.0** was the first public release.
+- Frame CyberDeck uses its own `0.x` line. **0.4.0** is the current release;
+  **0.3.0** and **0.2.0** were earlier public releases.
 - 0.1.0 was a development/AUR build and was never published on GitHub.
 - Do not reuse upstream VR CyberDeck `1.9.x` or `2.0.0` versions. Those tags
   belong to the upstream project and are present in this repository's history.
-- Patch releases use `0.3.x`; additive or compatibility-changing releases use a
+- Patch releases use `0.4.x`; additive or compatibility-changing releases use a
   new minor version.
 - The release workflow uses the version input as `v$VERSION`, the app version,
   and the release title.
@@ -47,7 +47,7 @@ npm run build
 Also require:
 
 - CI green on the release commit.
-- `package.json` and `package-lock.json` agree at 0.3.0.
+- `package.json` and `package-lock.json` agree at 0.4.0.
 - No AUR build debris, `vendor/**/__pycache__`, or untracked build output in the
   release commit.
 - `LICENSE` is GPL-3.0-only and matches `package.json`, the README, the AUR
@@ -64,7 +64,7 @@ Also require:
 
 ## Build and draft release
 
-1. Dispatch the **Create Release** workflow with version `0.3.0`.
+1. Dispatch the **Create Release** workflow with version `0.4.0`.
 2. The workflow bumps `package.json`/`package-lock.json` if needed, commits and
    pushes the bump, and builds the matrix.
 3. The matrix builds Linux x64/arm64, macOS x64/arm64 DMGs from the macOS
@@ -76,8 +76,8 @@ Also require:
 6. Inspect the draft before publishing:
    - Every expected asset is present.
    - `SHA256SUMS` matches the uploaded files.
-   - The title is `Frame CyberDeck v0.3.0 — TRAILERS_AND_VENTURE`.
-   - The release body is the 0.3.0 copy, not an older upstream changelog.
+   - The title is `Frame CyberDeck v0.4.0 — UPSTREAM_SYNC_AND_PULL`.
+   - The release body is the 0.4.0 copy, not an older upstream changelog.
    - Windows/macOS assets are labeled experimental and unverified.
    - The Linux x64 asset is labeled validated.
 
@@ -102,7 +102,7 @@ publication blocker for the Linux-validated release.
 - Verify the release page assets and `SHA256SUMS` from a clean browser session.
 - Verify the tag points at the built commit.
 - Update the AUR package **after** the GitHub release asset exists:
-  1. Set `pkgver=0.3.0` and the correct AppImage SHA-256.
+  1. Set `pkgver=0.4.0` and the correct AppImage SHA-256.
   2. Regenerate metadata with `makepkg --printsrcinfo > .SRCINFO`.
   3. Build and install the package locally.
   4. Push the PKGBUILD and regenerated `.SRCINFO` to AUR.
@@ -117,7 +117,7 @@ or version changes, update both `PKGBUILD` and `.SRCINFO`; a stale `.SRCINFO` is
 rejected by AUR tooling.
 
 The source tree currently carries the AUR packaging files but not the release
-asset. Verify the `PKGBUILD` checksum against the final 0.3.0 asset and
+asset. Verify the `PKGBUILD` checksum against the final 0.4.0 asset and
 regenerate `.SRCINFO` before publishing.
 
 ## Rollback

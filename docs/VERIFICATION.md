@@ -1,18 +1,20 @@
 # Verification
 
-This page records what was actually exercised for Frame CyberDeck 0.3.0 and what
-was not. Evidence was collected on 2026-11-17 from the release-candidate tree
-after merging upstream VR CyberDeck 2.0.0 (`8bf949c`).
+This page records what was actually exercised for Frame CyberDeck 0.4.0 and what
+was not. Evidence was collected on 2026-12-08 from the release-candidate tree
+after merging upstream VR CyberDeck 2.2.0 (`3094fd6`) and fixing catalog key
+and refresh error surfacing.
 
-The 0.2.0 evidence was collected on 2026-11-14. The Frame conversion, deployment,
-launch, uninstall, and room-capture code paths are unchanged in 0.3.0; they were
-not re-exercised for this release, so their rows are marked as carried-over
-0.2.0 evidence.
+The 0.2.0 and 0.3.0 evidence was collected on 2026-11-14 and 2026-11-17. The
+Frame conversion, deployment, launch, uninstall, room-capture, Venture CLI, and
+live Xvfb trailer paths were not re-exercised for 0.4.0, so their rows are
+marked as carried-over 0.2.0 or 0.3.0 evidence.
 
 ## Validated host
 
-- **Linux x64** — 0.2.0 packaged build and a 0.3.0 production build run under
-  Xvfb.
+- **Linux x64** — 0.2.0 packaged build and 0.3.0 production build under Xvfb
+  (carried-over); 0.4.0 source suites and production bundle built and verified
+  on Linux x64.
 - **One Steam Frame** — 0.2.0 engine-path conversion, deploy, launch, uninstall,
   and room capture.
 
@@ -24,27 +26,28 @@ cycle. Linux arm64 was built but not executed.
 | Area | Method | Result | Notes |
 | --- | --- | --- | --- |
 | Typecheck | `npm run typecheck` | Pass | Main and renderer. |
-| Unit tests (Vitest) | `npm test` | 183 passed | 30 files, including Venture and trailer suites. |
+| Unit tests (Vitest) | `npm test` | 201 passed | 34 files, including catalog key, refresh error surfacing, Ports, Safety Check Fix, Venture, and trailer suites. |
 | Node tests | `npm run test:node` | 71 passed, 1 skipped | Existing macOS-only skip. |
 | Python tests | `npm run test:python` | 46 passed | Converter and Devkit bridge suites. |
+| Script tests | `python3 -m unittest discover -s scripts -p "test_*.py"` | 3 passed | Trailer review script suite. |
 | Lint | `npx eslint --no-cache .` | Pass | 0 errors, 11 pre-existing warnings. |
 | FramePort vendor tree | `npm run check:frameport` | Pass | 552 files match pin `72c71fbbd303886992ab62cbc1aea6287100f935`. |
 | Production build | `npm run build` | Pass | Main, preload, and renderer bundles. |
-| Venture CLI status | Real `venture-cli` 0.2.5, GUI status and library read | Pass | One test library entry; no launch or uninstall. |
+| Venture CLI status | Real `venture-cli` 0.2.5, GUI status and library read | Pass (0.3.0) | Carried-over 0.3.0 evidence; no launch or uninstall. |
 | Venture version parsing | Numeric-string `versionCode` fixture and tests | Pass | 0.2.5 CLI compatibility. |
 | Venture regression tests | Vitest target, setup card, and capability suites | Pass | No real device required. |
-| Trailer lookup | `games:get-trailer-url` against the override registry | Pass | Returned the expected YouTube URL for a known title. |
-| Trailer drawer page load | Sandboxed webview guest under Xvfb | Pass | Loaded the expected YouTube watch page. Video decode and audio were not confirmed in that environment. |
-| Trailer scan | Settings scan with progress, cancel, and report | Pass | Live progress and cancel worked; report written under `userData/vrp-data`. |
-| Trailer webview enforcement | Attempt to attach `example.com` and a YouTube URL | Pass | Non-YouTube attach blocked; YouTube guest attached. |
-| Linux x64 package | 0.2.0 CI AppImage/`.deb` | Pass (0.2.0) | 0.3.0 packaged assets were built by CI but not executed during this evidence pass. |
+| Trailer lookup | `games:get-trailer-url` against the override registry | Pass (0.3.0) | Carried-over 0.3.0 evidence. |
+| Trailer drawer page load | Sandboxed webview guest under Xvfb | Pass (0.3.0) | Carried-over 0.3.0 evidence; video decode and audio unconfirmed. |
+| Trailer scan | Settings scan with progress, cancel, and report | Pass (0.3.0) | Carried-over 0.3.0 evidence. |
+| Trailer webview enforcement | Attempt to attach `example.com` and a YouTube URL | Pass (0.3.0) | Carried-over 0.3.0 evidence. |
+| Linux x64 package | 0.2.0 CI AppImage/`.deb` | Pass (0.2.0) | 0.4.0 packaged assets are built by CI and were not executed during this evidence pass. |
 | FramePort prepare from scratch | Managed venv and tools through Settings IPC | Pass (0.2.0) | Unchanged path. |
 | Engine-path conversion | Packaged engine built a title; Devkit bridge deployed and launched it | Pass (0.2.0) | The app's single-click install button was not exercised. |
 | Blade & Sorcery engine build | FramePort build plus 13 checks | 13/13 (0.2.0) | Carried-over engine evidence. |
 | Singularity engine build | FramePort build after the stripped-ELF fix | Installed and launched (0.2.0) | Carried-over engine evidence. |
 | Room capture | Start, status, stop through the on-Frame agent | Pass (0.2.0) | Capture works; no per-game provisioning. |
-| Short-lived catalog key | Mint request plus mirror probe | HTTP 200 mint, HTTP 206 mirror (0.2.0) | No credential values recorded. |
-| GitHub release assets | CI matrix build | Built | Windows/macOS unverified. |
+| Short-lived catalog key | Mint request plus mirror probe | HTTP 200 mint, HTTP 206 mirror (0.2.0) | 0.3.0 credential later retired; 0.4.0 secrets updated in CI and not verified locally. |
+| GitHub release assets | CI matrix build | Pending CI | Triggered via `Create Release`; Windows/macOS unverified. |
 
 ## What was not verified
 
@@ -63,7 +66,8 @@ cycle. Linux arm64 was built but not executed.
 - Other titles, other Frame builds, other Lepton versions, and other room
   shapes.
 - Live contribution uploads and Meta owned-title sync in this cycle.
-- AUR package installation of 0.3.0; the AUR package is updated after the GitHub
+- Live `Pull to PC`, `Ports` filter UI, `Safety Check Fix` on hardware, and live key exchange with the rotated 0.4.0 secret.
+- AUR package installation of 0.4.0; the AUR package is updated after the GitHub
   release asset exists.
 
 ## How to reproduce
